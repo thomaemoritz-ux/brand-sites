@@ -7,7 +7,9 @@
  *   site      velora | nordfeld | arlowe | novae (from the folder name)
  *   maxScroll deepest visible point (viewport bottom) in % of the page height
  *   imgTotal  number of <media-frame> images on the page
- *   imgSeen   images that were loaded and at least 50 % visible for at least 500 ms
+ *   imgSeen   images that were loaded and, for at least 500 ms, at least 50 %
+ *             visible or (if taller than the frame) filling at least 50 % of
+ *             the frame height
  *   lblSeen   same for the corner badges (always 0 in variant "a")
  *   clicks    clicks / taps (primary pointer releases; scroll gestures excluded)
  *
@@ -145,7 +147,11 @@
     );
   }
 
-  /* ---- visibility: loaded and >= 50 % visible for >= 500 ms ---- */
+  /* ---- visibility: loaded and (>= 50 % of the image visible, or covering
+     >= 50 % of the viewport height for images taller than the frame)
+     for >= 500 ms ---- */
+  var THRESHOLDS = [];
+  for (var th = 0; th <= 20; th++) THRESHOLDS.push(th / 20);
   function loaded(img) {
     return !!img && img.complete && img.naturalWidth > 0;
   }
@@ -169,7 +175,10 @@
         entries.forEach(function (entry) {
           var i = list.indexOf(entry.target);
           if (i === -1 || store[i]) return;
-          inView[i] = entry.isIntersecting && entry.intersectionRatio >= 0.499;
+          inView[i] =
+            entry.isIntersecting &&
+            (entry.intersectionRatio >= 0.499 ||
+              entry.intersectionRect.height >= 0.5 * window.innerHeight);
           if (inView[i]) {
             start(i);
           } else if (pending[i]) {
@@ -178,7 +187,7 @@
           }
         });
       },
-      { threshold: [0, 0.25, 0.5, 0.75, 1] }
+      { threshold: THRESHOLDS }
     );
     list.forEach(function (el, i) {
       if (store[i]) return;
