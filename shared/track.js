@@ -7,7 +7,7 @@
  *   site      velora | nordfeld | arlowe | novae (from the folder name)
  *   maxScroll deepest visible point (viewport bottom) in % of the page height
  *   imgTotal  number of <media-frame> images on the page
- *   imgSeen   images that were at least 50 % visible for at least 500 ms
+ *   imgSeen   images that were loaded and at least 50 % visible for at least 500 ms
  *   lblSeen   same for the corner badges (always 0 in variant "a")
  *   clicks    clicks / taps (primary pointer releases; scroll gestures excluded)
  *
@@ -145,24 +145,33 @@
     );
   }
 
-  /* ---- visibility: >= 50 % for >= 500 ms ---- */
-  function watch(list, store) {
+  /* ---- visibility: loaded and >= 50 % visible for >= 500 ms ---- */
+  function loaded(img) {
+    return !!img && img.complete && img.naturalWidth > 0;
+  }
+  function watch(list, pick, store) {
     if (!("IntersectionObserver" in window)) return;
     var pending = {};
-    var io = new IntersectionObserver(
+    var inView = {};
+    var io;
+    function start(i) {
+      if (store[i] || pending[i] || !inView[i] || !loaded(pick(list[i]))) return;
+      pending[i] = window.setTimeout(function () {
+        pending[i] = null;
+        if (!inView[i]) return;
+        store[i] = 1;
+        io.unobserve(list[i]);
+        changed();
+      }, 500);
+    }
+    io = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
           var i = list.indexOf(entry.target);
           if (i === -1 || store[i]) return;
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.499) {
-            if (!pending[i]) {
-              pending[i] = window.setTimeout(function () {
-                pending[i] = null;
-                store[i] = 1;
-                io.unobserve(list[i]);
-                changed();
-              }, 500);
-            }
+          inView[i] = entry.isIntersecting && entry.intersectionRatio >= 0.499;
+          if (inView[i]) {
+            start(i);
           } else if (pending[i]) {
             window.clearTimeout(pending[i]);
             pending[i] = null;
@@ -172,15 +181,26 @@
       { threshold: [0, 0.25, 0.5, 0.75, 1] }
     );
     list.forEach(function (el, i) {
-      if (!store[i]) io.observe(el);
+      if (store[i]) return;
+      var img = pick(el);
+      if (img && !loaded(img)) {
+        img.addEventListener("load", function () {
+          start(i);
+        });
+      }
+      io.observe(el);
     });
   }
 
   function init() {
     frames = Array.prototype.slice.call(document.querySelectorAll("media-frame"));
     badges = Array.prototype.slice.call(document.querySelectorAll("media-frame > .xi__badge"));
-    watch(frames, state.img);
-    watch(badges, state.lbl);
+    watch(frames, function (el) {
+      return el.querySelector("img:not(.xi__badge)");
+    }, state.img);
+    watch(badges, function (el) {
+      return el;
+    }, state.lbl);
     measure();
     changed();
   }

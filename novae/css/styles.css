@@ -688,3 +688,14 @@ media-frame {
   .hero .xi--hero { order: -1; }
   .hero__text { padding-top: 32px; }
 }
+
+@media (max-width: 900px) and (max-height: 760px) {
+  .hero { padding-top: var(--header-h); }
+  .hero .xi--hero { order: -1; width: 100%; aspect-ratio: auto; height: min(calc(100vh - var(--header-h) - 24px), calc(100vw * 507 / 824)); }
+  .hero .xi--hero img { object-position: 50% 15%; }
+  .hero__text { padding-top: 32px; }
+}
+@media (min-width: 901px) and (max-height: 760px) {
+  .hero .xi--hero img { object-position: 50% 15%; }
+  .hero .xi--hero { width: 100%; aspect-ratio: auto; height: min(calc(100vh - 48px), calc(min(54vw, 890px) * 507 / 824)); }
+}

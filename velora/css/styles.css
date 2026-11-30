@@ -756,3 +756,9 @@ media-frame {
   .hero .xi--hero { order: -1; }
   .hero__text { padding-top: 32px; }
 }
+
+@media (max-height: 760px) {
+  .hero { padding-top: var(--header-h); }
+  .hero .xi--hero { order: -1; }
+  .hero__text { padding-top: 32px; }
+}
