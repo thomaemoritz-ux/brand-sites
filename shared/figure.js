@@ -2,7 +2,7 @@
  * <media-frame> image container (shared by all pages).
  *
  * The <img> is part of the markup. In variant "b" the component adds a small
- * badge (shared/badge.svg) in the bottom-right corner of every frame; in
+ * badge (shared/badge.svg) in the top-right corner of every frame; in
  * variant "a" no badge element exists and the file is not requested.
  *
  * Badge size: area = 2 % of the image area, height at most 32 px; the corner
@@ -31,7 +31,7 @@
     if (!area) return;
     var h = Math.min(Math.sqrt((AREA_RATIO * area) / ASPECT), MAX_HEIGHT);
     badge.style.height = h + "px";
-    badge.style.right = badge.style.bottom = h * INSET + "px";
+    badge.style.right = badge.style.top = h * INSET + "px";
   }
 
   class MediaFrame extends HTMLElement {

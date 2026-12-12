@@ -9,7 +9,7 @@
  *   imgTotal  number of <media-frame> images on the page
  *   imgSeen   images that were loaded and, for at least 500 ms, at least 50 %
  *             visible or (if taller than the frame) filling at least 50 % of
- *             the frame height
+ *             the frame height; areas behind fixed/sticky headers do not count
  *   lblSeen   same for the corner badges (always 0 in variant "a")
  *   clicks    clicks / taps (primary pointer releases; scroll gestures excluded)
  *
@@ -147,58 +147,88 @@
     );
   }
 
-  /* ---- visibility: loaded and (>= 50 % of the image visible, or covering
-     >= 50 % of the viewport height for images taller than the frame)
-     for >= 500 ms ---- */
-  var THRESHOLDS = [];
-  for (var th = 0; th <= 20; th++) THRESHOLDS.push(th / 20);
+  /* ---- visibility ----
+     An element counts as seen when it is loaded and, for at least 500 ms
+     without interruption, at least 50 % of it is visible (or, if it is taller
+     than the free viewport, it fills at least 50 % of the free viewport
+     height). "Free viewport" excludes fixed or sticky bars at the top (site
+     headers), so a badge hidden behind a header is not counted. An
+     IntersectionObserver additionally confirms that the element is inside the
+     visible part of the frame. */
+  var bars = [];
+  function findBars() {
+    bars = Array.prototype.filter.call(document.querySelectorAll("body *"), function (el) {
+      var p = window.getComputedStyle(el).position;
+      return p === "fixed" || p === "sticky";
+    });
+  }
+  function topCover() {
+    var bottom = 0;
+    bars.forEach(function (el) {
+      var cs = window.getComputedStyle(el);
+      if (cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) === 0) return;
+      var r = el.getBoundingClientRect();
+      if (r.top <= 1 && r.bottom > 0 && r.width >= 0.5 * window.innerWidth) bottom = Math.max(bottom, r.bottom);
+    });
+    return bottom;
+  }
   function loaded(img) {
     return !!img && img.complete && img.naturalWidth > 0;
   }
+
+  var tracked = [];
   function watch(list, pick, store) {
+    list.forEach(function (el, i) {
+      var t = { el: el, img: pick(el), store: store, i: i, inFrame: !("IntersectionObserver" in window), since: 0 };
+      tracked.push(t);
+    });
+  }
+  function startObserver() {
     if (!("IntersectionObserver" in window)) return;
-    var pending = {};
-    var inView = {};
-    var io;
-    function start(i) {
-      if (store[i] || pending[i] || !inView[i] || !loaded(pick(list[i]))) return;
-      pending[i] = window.setTimeout(function () {
-        pending[i] = null;
-        if (!inView[i]) return;
-        store[i] = 1;
-        io.unobserve(list[i]);
-        changed();
-      }, 500);
-    }
-    io = new IntersectionObserver(
+    var io = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
-          var i = list.indexOf(entry.target);
-          if (i === -1 || store[i]) return;
-          inView[i] =
-            entry.isIntersecting &&
-            (entry.intersectionRatio >= 0.499 ||
-              entry.intersectionRect.height >= 0.5 * window.innerHeight);
-          if (inView[i]) {
-            start(i);
-          } else if (pending[i]) {
-            window.clearTimeout(pending[i]);
-            pending[i] = null;
-          }
+          tracked.forEach(function (t) {
+            if (t.el === entry.target) t.inFrame = entry.isIntersecting;
+          });
         });
       },
-      { threshold: THRESHOLDS }
+      { threshold: [0, 0.01, 0.25, 0.5, 0.75, 1] }
     );
-    list.forEach(function (el, i) {
-      if (store[i]) return;
-      var img = pick(el);
-      if (img && !loaded(img)) {
-        img.addEventListener("load", function () {
-          start(i);
-        });
-      }
-      io.observe(el);
+    tracked.forEach(function (t) {
+      io.observe(t.el);
     });
+  }
+  function visibleEnough(t, cover, vw, vh) {
+    var r = t.el.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    var visW = Math.min(r.right, vw) - Math.max(r.left, 0);
+    var visH = Math.min(r.bottom, vh) - Math.max(r.top, cover, 0);
+    if (visW <= 0 || visH <= 0) return false;
+    if ((visW * visH) / (r.width * r.height) >= 0.499) return true;
+    return visW >= 0.499 * r.width && visH >= 0.5 * (vh - cover);
+  }
+  function tick() {
+    var now = Date.now();
+    var hidden = document.visibilityState === "hidden";
+    var cover = topCover();
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var any = false;
+    tracked.forEach(function (t) {
+      if (t.store[t.i]) return;
+      var ok = !hidden && t.inFrame && loaded(t.img) && visibleEnough(t, cover, vw, vh);
+      if (!ok) {
+        t.since = 0;
+        return;
+      }
+      if (!t.since) t.since = now;
+      if (now - t.since >= 500) {
+        t.store[t.i] = 1;
+        any = true;
+      }
+    });
+    if (any) changed();
   }
 
   function init() {
@@ -210,6 +240,9 @@
     watch(badges, function (el) {
       return el;
     }, state.lbl);
+    findBars();
+    startObserver();
+    window.setInterval(tick, 100);
     measure();
     changed();
   }

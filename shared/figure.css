@@ -2,8 +2,9 @@
    the values here are only a fallback. Absolutely positioned: no effect on layout. */
 media-frame img.xi__badge {
   position: absolute;
+  top: 12px;
   right: 12px;
-  bottom: 12px;
+  bottom: auto;
   z-index: 2;
   width: auto;
   height: 20px;
