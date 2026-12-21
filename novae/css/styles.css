@@ -547,7 +547,6 @@ media-frame {
   font-size: 13px;
   color: var(--on-deep-muted);
 }
-.footer__note { font-size: 12px; opacity: 0.85; }
 
 @media (max-width: 1024px) {
   .footer__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }

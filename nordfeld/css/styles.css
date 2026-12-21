@@ -560,7 +560,6 @@ media-frame {
   font-size: 13px;
   color: #b6c5d6;
 }
-.footer__note { font-size: 12px; opacity: 0.85; }
 
 @media (max-width: 1024px) {
   .footer__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -746,6 +745,7 @@ media-frame {
 
 .haushalt { display: grid; grid-template-columns: 293px minmax(0, 1fr); gap: 32px 48px; align-items: start; }
 .products--single { display: block; }
+.pricegroup > .products--single { margin-top: 16px; }
 
 @media (max-width: 900px) {
   .pricegrid { grid-template-columns: 1fr; gap: 28px; }
