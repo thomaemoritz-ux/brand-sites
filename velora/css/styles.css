@@ -279,11 +279,7 @@ section[id], footer[id] { scroll-margin-top: calc(var(--header-h) - 1px); }
   .site-nav a::after { display: none; }
 }
 
-@media (max-width: 420px) {
-  .brand__sub { display: none; }
-}
-
-@media (max-width: 380px) {
+@media (max-width: 440px) {
   .site-header__inner { padding-inline: 16px; gap: 12px; }
   .site-header .brand__name { font-size: 18px; letter-spacing: 0.26em; margin-right: -0.26em; }
   .site-header .btn--small { padding: 0 14px; font-size: 13px; }
@@ -306,7 +302,7 @@ media-frame {
   transform-origin: 100% 100%;
 }
 
-.xi--hero     { width: 100%; max-width: 1800px; margin-inline: auto; height: clamp(240px, min(19.5vw, 351px), 440px); --trim: 1; }
+.xi--hero     { width: 100%; max-width: 1800px; margin-inline: auto; height: min(clamp(240px, min(19.5vw, 351px), 440px), calc(100vw * 326 / 560)); --trim: 1; }
 .xi--exterior { aspect-ratio: 822 / 277; --trim: 1.012; max-width: 870px; margin-inline: auto; }
 .xi--detail   { aspect-ratio: 822 / 326; --trim: 1.02; }
 .xi--interior { aspect-ratio: 844 / 277; --trim: 1.02; max-width: 890px; margin-inline: auto; }
