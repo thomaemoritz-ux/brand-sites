@@ -314,9 +314,17 @@ media-frame {
   .xi--exterior,
   .xi--detail,
   .xi--interior,
-  .xi--driving  { width: auto; max-width: none; }
+  .xi--driving  { width: auto; max-width: none; aspect-ratio: auto; }
   .container > .xi--exterior,
   .detail > .xi--detail { margin-inline: calc(-1 * var(--gutter)); }
+  .xi--exterior { height: min(52vw, 290px); }
+  .xi--interior { height: min(60vw, 290px); }
+  .xi--detail   { height: min(60vw, 340px); }
+  .xi--driving  { height: min(60vw, 340px); }
+  .xi--exterior img { object-position: 56% 50%; }
+  .xi--interior img { object-position: 3% 50%; }
+  .xi--detail img   { object-position: 6% 50%; }
+  .xi--driving img  { object-position: 85% 50%; }
 }
 
 .section { padding-block: var(--section-pad); }
