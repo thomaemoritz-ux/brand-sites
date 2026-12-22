@@ -321,7 +321,7 @@ media-frame {
   .xi--interior { height: min(60vw, 290px); }
   .xi--detail   { height: min(60vw, 340px); }
   .xi--driving  { height: min(60vw, 340px); }
-  .xi--exterior img { object-position: 56% 50%; }
+  .xi--exterior img { object-position: 69% 50%; }
   .xi--interior img { object-position: 3% 50%; }
   .xi--detail img   { object-position: 6% 50%; }
   .xi--driving img  { object-position: 85% 50%; }
